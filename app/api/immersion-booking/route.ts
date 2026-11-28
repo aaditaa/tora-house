@@ -193,7 +193,8 @@ export async function POST(request: Request) {
   let pay = reusableLink(existing, data.seats, amount, now);
   if (!pay && razorpayConfigured()) {
     try {
-      if (existing?.paymentLinkId) {
+      // Only an unpaid link is closed; a paid one cannot be, and need not be.
+      if (existing?.paymentLinkId && existing.status === "requested") {
         await cancelPaymentLink(existing.paymentLinkId).catch((error) =>
           console.error("[immersion] could not close the old link", error),
         );

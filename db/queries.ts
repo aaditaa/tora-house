@@ -171,8 +171,28 @@ export async function upsertImmersionBooking(
       seats = excluded.seats,
       dietary = coalesce(excluded.dietary, immersion_bookings.dietary),
       heard = coalesce(excluded.heard, immersion_bookings.heard),
-      member_status = excluded.member_status,
-      amount_inr = excluded.amount_inr
+      -- The landing page does not ask; it never overwrites an answer the home
+      -- page form already has.
+      member_status = case
+        when excluded.member_status = 'unknown' then immersion_bookings.member_status
+        else excluded.member_status
+      end,
+      amount_inr = excluded.amount_inr,
+      -- A cancelled or test booking asked for again is a fresh request: it
+      -- holds seats again and can be paid. Otherwise only a requested booking
+      -- can become paid, and her payment would never be recorded.
+      status = case
+        when immersion_bookings.status in ('cancelled', 'test') then 'requested'
+        else immersion_bookings.status
+      end,
+      payment_id = case
+        when immersion_bookings.status in ('cancelled', 'test') then null
+        else immersion_bookings.payment_id
+      end,
+      paid_at = case
+        when immersion_bookings.status in ('cancelled', 'test') then null
+        else immersion_bookings.paid_at
+      end
     returning id, (xmax <> 0) as updated
   `);
 

@@ -393,3 +393,17 @@ sets. The one-pager now uses the site's Bodoni at weight 550 (the default cut, o
 carrying every weight, including the labels' 500. Measured locally, live code
 against new, both with the pixel: the home page downloads 1165 KB against 1159 KB
 and scores 95/92/91 against 98/95/93 on mobile; `/immersion-one` scores 96.
+
+### A booking asked for again after it was cancelled or marked test, 28 November 2026
+
+Found in the production check: the one runtime error in the week was Razorpay
+refusing to close a link that had already been paid. The booking was the test one,
+marked `test`, booked again with the same email. Two things were wrong. The route
+tried to close the old link whatever the booking's state; now it closes it only
+while the booking is still `requested`. Worse, the booking kept its `test` status
+under a new link, and the webhook only marks a `requested` booking paid, so a real
+payment against it would never have been recorded. Now a `cancelled` or `test`
+booking that is asked for again becomes `requested` again, with its old payment
+reference and paid time cleared, so it holds seats and can be paid. A `paid`
+booking is still never touched by the form. The landing page's form does not ask
+about membership, so it no longer overwrites an answer the home form recorded.
