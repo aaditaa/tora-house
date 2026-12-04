@@ -407,3 +407,41 @@ booking that is asked for again becomes `requested` again, with its old payment
 reference and paid time cleared, so it holds seats and can be paid. A `paid`
 booking is still never touched by the form. The landing page's form does not ask
 about membership, so it no longer overwrites an answer the home form recorded.
+
+## Bots, Meta's Lead count, and the forms' guards, 4 December 2026
+
+From 27 November to 4 December Meta recorded about 1,600 Leads while the waitlist
+gained no rows. The spam trap answered a trapped post with `{ ok: true }` and the
+browser fired Lead on any `ok`. The database was clean throughout: no junk rows in
+any table, and no bookings since 28 November other than tests.
+
+- The waitlist answers `{ ok: true, saved: true }` only after the row is written,
+  and the browser fires Lead only on `saved`. The booking card fires AddPaymentInfo
+  only when a payment link came back, and the server sends its copy only then.
+- The fill-time trap now uses the time measured in the visitor's own browser
+  (`form_fill_ms`), so a device clock that runs fast can no longer make a person
+  look like a bot. Pages loaded before the change are still judged the old way.
+- Turned-away posts are counted in `blocked_attempts` (form, reason, time only).
+- The rate limit (five posts an hour per form) is counted in Postgres, in
+  `rate_hits`, keyed by an HMAC of the address (`IP_HASH_SECRET`, or a key derived
+  from `DATABASE_URL`), so every server instance sees the same count. Rows are
+  swept after a day. If the database is out, it falls back to the old in-memory
+  count: every guard fails open.
+- One connection may hold at most two open unpaid bookings besides the visitor's
+  own (`immersion_bookings.client_hash`, cleared once paid or lapsed). Holds and
+  their links now last 30 minutes, not two hours.
+- Razorpay's "already expired / paid / cancelled" reply to a cancel is no longer
+  an error, and a link past its hold is not cancelled at all.
+- Email: Resend reports a refusal in its reply rather than by throwing, so every
+  failed email had looked like a sent one. `deliver()` now throws on a refusal,
+  and the callers, which all catch, log it.
+- `EXPORT_TOKEN` is compared in constant time, in the export and the digest.
+- /immersion-one has no waitlist link while seats are open.
+
+Migration `0004_abuse_guards` adds `blocked_attempts`, `rate_hits` and the
+nullable `client_hash` column. It only adds. The code runs without it (the guards
+fall back and log a warning), so the deploy and the migration can land in either
+order.
+
+Not done: a bot check (Vercel BotID) needs the `botid` package, held for approval;
+the single contact address and a WhatsApp link wait on the owner's answer.

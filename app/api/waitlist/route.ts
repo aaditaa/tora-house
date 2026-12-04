@@ -6,13 +6,14 @@ import { upsertWaitlistEntry } from "@/db/queries";
 import { SITE_URL } from "@/lib/config";
 import { requestUser, sendMetaEventQuietly } from "@/lib/meta-capi";
 import { sendWaitlistEmail } from "@/lib/email";
-import { allow, clientIp } from "@/lib/rate-limit";
+import { overRateLimit, recordBlocked, trapReason } from "@/lib/guard";
 import { MIN_FILL_MS, waitlistPayloadSchema } from "@/lib/schemas";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  if (!allow(`waitlist:${clientIp(request)}`)) {
+  if (await overRateLimit("waitlist", request)) {
+    after(() => recordBlocked("waitlist", "rate_limited"));
     return NextResponse.json(
       { ok: false, error: "rate_limited" },
       { status: 429 },
@@ -35,8 +36,11 @@ export async function POST(request: Request) {
   }
 
   const data = parsed.data;
-  const tooFast = Date.now() - data.form_opened_at < MIN_FILL_MS;
-  if ((data.website && data.website.length > 0) || tooFast) {
+  // Bots get a quiet success and no row. Only `saved: true` means a real sign-up,
+  // and only that fires Meta's Lead in the browser.
+  const trapped = trapReason(data, MIN_FILL_MS);
+  if (trapped) {
+    after(() => recordBlocked("waitlist", trapped));
     return NextResponse.json({ ok: true });
   }
 
@@ -90,5 +94,5 @@ export async function POST(request: Request) {
     console.error("[waitlist] email send failed", error);
   }
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, saved: true });
 }

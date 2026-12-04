@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { waitlistSince } from "@/db/queries";
 import { sendWaitlistDigest } from "@/lib/email";
 import { env } from "@/lib/env";
+import { sameSecret } from "@/lib/guard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,7 +17,7 @@ export async function GET(request: Request) {
   const token = request.headers
     .get("authorization")
     ?.replace(/^Bearer\s+/i, "");
-  if (!token || token !== env().EXPORT_TOKEN) {
+  if (!sameSecret(token, env().EXPORT_TOKEN)) {
     return NextResponse.json({ ok: false }, { status: 401 });
   }
 

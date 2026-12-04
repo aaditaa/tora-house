@@ -106,11 +106,17 @@ export async function cancelPaymentLink(id: string): Promise<void> {
     },
   );
   if (!response.ok) {
-    throw new Error(
-      `Razorpay cancel failed: ${response.status} ${await response.text()}`,
-    );
+    const text = await response.text();
+    // A link that has expired, been paid or been cancelled already cannot be paid
+    // again from here, which is all closing it was for.
+    if (response.status === 400 && LINK_ALREADY_CLOSED.test(text)) return;
+    throw new Error(`Razorpay cancel failed: ${response.status} ${text}`);
   }
 }
+
+/** Razorpay's wording when a link is past being cancelled. */
+const LINK_ALREADY_CLOSED =
+  /expired link|already (?:been )?(?:paid|cancelled|canceled|expired)|cannot cancel/i;
 
 function sameHex(expected: string, given: string): boolean {
   const a = Buffer.from(expected, "utf8");

@@ -53,8 +53,13 @@ const phone = z
 const metaSchema = z.object({
   /** Honeypot. Real applicants never fill this. */
   website: z.string().optional(),
-  /** Set on mount. Anything completed in under four seconds is a bot. */
+  /** Set on mount. Kept for pages loaded before form_fill_ms existed. */
   form_opened_at: z.number().int().nonnegative(),
+  /**
+   * Page load to send, measured in her own browser, so a wrong clock on her
+   * device cannot make a person look like a bot. Under four seconds is a bot.
+   */
+  form_fill_ms: z.number().int().nonnegative().optional(),
   utm: z.record(z.string(), z.string()).optional(),
   referrer: z.string().max(2000).optional(),
   /** Pairs the browser's Meta event with the server's, so Meta counts it once. */

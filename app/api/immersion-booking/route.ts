@@ -27,7 +27,13 @@ import {
   razorpayConfigured,
 } from "@/lib/razorpay";
 import { requestUser, sendMetaEventQuietly } from "@/lib/meta-capi";
-import { allow, clientIp } from "@/lib/rate-limit";
+import {
+  noteHoldClient,
+  overRateLimit,
+  recordBlocked,
+  tooManyHolds,
+  trapReason,
+} from "@/lib/guard";
 import {
   MEMBER_STATUS,
   MIN_FILL_MS,
@@ -44,14 +50,17 @@ const MEMBER_CODE: Record<(typeof MEMBER_STATUS)[number], string> = {
   "A member": "member",
 };
 
-/** How long an unpaid request holds its seats, and how long its link stays open. */
-const HOLD_MS = 2 * 60 * 60 * 1000;
+/**
+ * How long an unpaid request holds its seats, and how long its link stays open.
+ * Short, so a hold that is never paid gives its seats back quickly.
+ */
+const HOLD_MS = 30 * 60 * 1000;
 /** Razorpay will not make a link that closes sooner than this. */
 const MIN_LINK_MS = 16 * 60 * 1000;
 /** An existing link is handed back only if it has at least this long left. */
 const REUSE_MARGIN_MS = 10 * 60 * 1000;
 
-/** Two hours, or until the session starts if that comes first. */
+/** Thirty minutes, or until the session starts if that comes first. */
 function holdUntilFor(ev: ImmersionEvent, now: number): Date {
   const until = Math.min(now + HOLD_MS, startOf(ev).getTime());
   return new Date(Math.max(until, now + MIN_LINK_MS));
@@ -78,7 +87,8 @@ function reusableLink(
 }
 
 export async function POST(request: Request) {
-  if (!allow(`immersion:${clientIp(request)}`)) {
+  if (await overRateLimit("immersion", request)) {
+    after(() => recordBlocked("immersion", "rate_limited"));
     return NextResponse.json(
       { ok: false, error: "rate_limited" },
       { status: 429 },
@@ -101,9 +111,11 @@ export async function POST(request: Request) {
   }
   const data = parsed.data;
 
-  // Bots get a quiet success and no row, exactly as the waitlist does.
-  const tooFast = Date.now() - data.form_opened_at < MIN_FILL_MS;
-  if ((data.website && data.website.length > 0) || tooFast) {
+  // Bots get a quiet success and no row, exactly as the waitlist does. With no
+  // payUrl, the browser does not report a payment step to Meta.
+  const trapped = trapReason(data, MIN_FILL_MS);
+  if (trapped) {
+    after(() => recordBlocked("immersion", trapped));
     return NextResponse.json({ ok: true, payUrl: null });
   }
 
@@ -133,6 +145,17 @@ export async function POST(request: Request) {
   // confirmation to change it, and a person does it.
   if (existing?.status === "paid") {
     return NextResponse.json({ ok: true, alreadyPaid: true, payUrl: null });
+  }
+
+  // One connection cannot hold the room: past a couple of open unpaid holds from
+  // it, a new one waits until one is paid or lapses. Her own booking is not
+  // counted, so changing her seats always works.
+  if (await tooManyHolds(ev.slug, request, existing?.id ?? null)) {
+    after(() => recordBlocked("immersion", "hold_limit"));
+    return NextResponse.json(
+      { ok: false, error: "hold_limit" },
+      { status: 429 },
+    );
   }
 
   // Her own current hold is not counted against her.
@@ -193,8 +216,14 @@ export async function POST(request: Request) {
   let pay = reusableLink(existing, data.seats, amount, now);
   if (!pay && razorpayConfigured()) {
     try {
-      // Only an unpaid link is closed; a paid one cannot be, and need not be.
-      if (existing?.paymentLinkId && existing.status === "requested") {
+      // Only a link that can still be paid is closed. A paid one cannot be, and
+      // one past its hold has already expired at Razorpay.
+      if (
+        existing?.paymentLinkId &&
+        existing.status === "requested" &&
+        existing.holdUntil !== null &&
+        existing.holdUntil.getTime() > now
+      ) {
         await cancelPaymentLink(existing.paymentLinkId).catch((error) =>
           console.error("[immersion] could not close the old link", error),
         );
@@ -220,6 +249,7 @@ export async function POST(request: Request) {
         holdUntil,
       });
       pay = { url: link.url, holdUntil };
+      await noteHoldClient(result.id, request);
     } catch (error) {
       console.error("[immersion] payment link failed", error);
     }
@@ -257,22 +287,25 @@ export async function POST(request: Request) {
     }
   }
 
-  // Meta's server copy of the browser's AddPaymentInfo, after the response.
-  after(() =>
-    sendMetaEventQuietly({
-      name: "AddPaymentInfo",
-      id: data.meta_event_id ?? `payinfo-${randomUUID()}`,
-      sourceUrl: request.headers.get("referer") ?? `${SITE_URL}/`,
-      user: { email: data.email, phone, firstName, ...metaUser },
-      custom: {
-        content_name: ev.title,
-        content_category: "immersion",
-        value: amount,
-        currency: "INR",
-        num_items: data.seats,
-      },
-    }),
-  );
+  // Meta's server copy of the browser's AddPaymentInfo, after the response, and
+  // only when she actually has a way to pay.
+  if (pay) {
+    after(() =>
+      sendMetaEventQuietly({
+        name: "AddPaymentInfo",
+        id: data.meta_event_id ?? `payinfo-${randomUUID()}`,
+        sourceUrl: request.headers.get("referer") ?? `${SITE_URL}/`,
+        user: { email: data.email, phone, firstName, ...metaUser },
+        custom: {
+          content_name: ev.title,
+          content_category: "immersion",
+          value: amount,
+          currency: "INR",
+          num_items: data.seats,
+        },
+      }),
+    );
+  }
 
   return NextResponse.json({
     ok: true,

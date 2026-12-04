@@ -105,8 +105,13 @@ export default function PrivacyPage() {
         </p>
         <p className="t-body">
           To stop automated sign-ups, the server counts how many forms have come
-          from one network address in the last hour. That count is held in
-          memory and discarded; the address is never written to the database.
+          from one network address in the last hour, and stops one connection
+          from holding more than a couple of unpaid bookings at once. To do that
+          it keeps a scrambled, one-way form of the address, which cannot be
+          turned back into it: with each form for up to a day, and with an
+          unpaid booking until it is paid or its hold ends. The address itself
+          is never written to the database. When a form is turned away as
+          automated, we note only which form, why and when.
         </p>
       </LegalSection>
 

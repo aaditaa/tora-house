@@ -37,6 +37,7 @@ type Status =
   | "submitting"
   | "paying"
   | "error"
+  | "holdLimit"
   | "full"
   | "closed"
   | "linkLater"
@@ -188,6 +189,10 @@ export function QuickReserve({
           source: "landing",
           website: honeypot,
           form_opened_at: pageOpenedAt.current,
+          form_fill_ms: Math.max(
+            0,
+            Math.round(Date.now() - pageOpenedAt.current),
+          ),
           utm: readUtm(),
           referrer: readReferrer(),
           meta_event_id: metaEventId,
@@ -205,6 +210,10 @@ export function QuickReserve({
         setStatus(body.error === "closed" ? "closed" : "full");
         return;
       }
+      if (response.status === 429 && body.error === "hold_limit") {
+        setStatus("holdLimit");
+        return;
+      }
       if (!response.ok || !body.ok) {
         setStatus("error");
         return;
@@ -219,19 +228,20 @@ export function QuickReserve({
         return;
       }
 
-      track(
-        "AddPaymentInfo",
-        {
-          content_name: title,
-          content_category: "immersion",
-          value: body.amount ?? prices[seats - 1] ?? 0,
-          currency: "INR",
-          num_items: seats,
-        },
-        metaEventId,
-      );
-
       if (body.payUrl) {
+        // Only a booking with a way to pay is a payment step. A post the server
+        // turned away quietly, or one whose link follows by email, is not.
+        track(
+          "AddPaymentInfo",
+          {
+            content_name: title,
+            content_category: "immersion",
+            value: body.amount ?? prices[seats - 1] ?? 0,
+            currency: "INR",
+            num_items: seats,
+          },
+          metaEventId,
+        );
         setStatus("paying");
         // A moment for the pixel's request to leave before the page does.
         const url = body.payUrl;
@@ -315,6 +325,13 @@ export function QuickReserve({
           {status === "error" ? (
             <p className="t-meta field-error-text" role="alert">
               That did not go through. Try once more, or message us.
+            </p>
+          ) : null}
+          {status === "holdLimit" ? (
+            <p className="t-meta field-error-text" role="alert">
+              Seats are already being held from this connection and are waiting
+              to be paid. Pay for those first, or message us and we will hold
+              yours.
             </p>
           ) : null}
 

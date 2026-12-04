@@ -296,3 +296,76 @@ export async function allRows(table: "applications" | "waitlist") {
 function rowsOf<T>(result: T[] | { rows: T[] }): T[] {
   return Array.isArray(result) ? result : result.rows;
 }
+
+/**
+ * Records one form post for a client in a bucket and says how many it has made in
+ * the window, this one included. The insert's row is not visible to the count in
+ * the same statement, hence the + 1.
+ */
+export async function recordRateHit(
+  bucket: string,
+  client: string,
+  windowSeconds: number,
+): Promise<number> {
+  const rows = await db().execute<{ hits: string | number }>(sql`
+    with hit as (
+      insert into rate_hits (bucket, client) values (${bucket}, ${client})
+    )
+    select count(*) + 1 as hits from rate_hits
+    where bucket = ${bucket} and client = ${client}
+      and at > now() - make_interval(secs => ${windowSeconds})
+  `);
+  return Number(rowsOf(rows)[0]?.hits ?? 1);
+}
+
+/** A turned-away post: the form and the reason, nothing about who sent it. */
+export async function recordBlockedAttempt(
+  form: string,
+  reason: string,
+): Promise<void> {
+  await db().execute(sql`
+    insert into blocked_attempts (form, reason) values (${form}, ${reason})
+  `);
+}
+
+/** Unpaid holds still open from one connection, other than her own booking. */
+export async function openHoldsFrom(
+  immersionSlug: string,
+  clientHash: string,
+  except: string | null,
+): Promise<number> {
+  const rows = await db().execute<{ n: string | number }>(sql`
+    select count(*) as n from immersion_bookings
+    where immersion_slug = ${immersionSlug}
+      and client_hash = ${clientHash}
+      and status = 'requested' and hold_until > now()
+      and (${except}::uuid is null or id <> ${except}::uuid)
+  `);
+  return Number(rowsOf(rows)[0]?.n ?? 0);
+}
+
+/** Notes which connection a hold came from. */
+export async function setBookingClient(
+  id: string,
+  clientHash: string,
+): Promise<void> {
+  await db().execute(sql`
+    update immersion_bookings set client_hash = ${clientHash}
+    where id = ${id}::uuid
+  `);
+}
+
+/**
+ * Forgets what the guards no longer need: rate-limit rows older than a day, and
+ * the connection hash on any hold that has been paid, cancelled or has lapsed.
+ */
+export async function sweepGuardData(): Promise<void> {
+  await db().execute(sql`
+    delete from rate_hits where at < now() - interval '1 day'
+  `);
+  await db().execute(sql`
+    update immersion_bookings set client_hash = null
+    where client_hash is not null
+      and (status <> 'requested' or hold_until is null or hold_until < now())
+  `);
+}

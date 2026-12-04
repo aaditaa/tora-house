@@ -85,23 +85,28 @@ export function Waitlist({ source }: { source: string }) {
           source,
           website: honeypot,
           form_opened_at: openedAt.current,
+          form_fill_ms: Math.max(0, Math.round(Date.now() - openedAt.current)),
           utm: readUtm(),
           referrer: readReferrer(),
           meta_event_id: metaEventId,
         }),
       });
       const body = response.ok
-        ? ((await response.json()) as { ok?: boolean })
-        : { ok: false };
+        ? ((await response.json()) as { ok?: boolean; saved?: boolean })
+        : { ok: false, saved: false };
       if (!body.ok) {
         setStatus("error");
         return;
       }
-      track(
-        "Lead",
-        { content_name: "Waitlist", content_category: "waitlist" },
-        metaEventId,
-      );
+      // A post the server turned away quietly still reads as a success here, but
+      // it is not a sign-up, so Meta is told only about one that was saved.
+      if (body.saved === true) {
+        track(
+          "Lead",
+          { content_name: "Waitlist", content_category: "waitlist" },
+          metaEventId,
+        );
+      }
       try {
         window.sessionStorage.setItem(JOINED_KEY, "1");
       } catch {

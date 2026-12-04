@@ -342,9 +342,12 @@ export function OnePager({
           </Label>
           <div className="lp-cta lp-close-cta">
             {open ? reserveButtons : closedNote}
-            <a className="lp-ask" href={LINKS.waitlist}>
-              Or join the waitlist for the year &rarr;
-            </a>
+            {/* The ad page has one job while seats are open: Reserve. */}
+            {page && open ? null : (
+              <a className="lp-ask" href={LINKS.waitlist}>
+                Or join the waitlist for the year &rarr;
+              </a>
+            )}
           </div>
         </div>
       </div>

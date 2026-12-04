@@ -13,13 +13,29 @@ import {
 
 let client: Resend | null = null;
 
+/**
+ * Sends one email and throws if Resend refuses it. Resend reports a refusal (a
+ * bad key, an unverified sending domain) in its reply rather than by throwing,
+ * so without this a failed email looked exactly like a sent one.
+ */
+async function deliver(
+  message: Parameters<Resend["emails"]["send"]>[0],
+): Promise<void> {
+  const { error } = await resend().emails.send(message);
+  if (error) {
+    throw new Error(
+      `Resend refused the email: ${error.name}: ${error.message}`,
+    );
+  }
+}
+
 function resend(): Resend {
   if (!client) client = new Resend(env().RESEND_API_KEY);
   return client;
 }
 
 export async function sendWaitlistEmail(to: string, firstName: string) {
-  await resend().emails.send({
+  await deliver({
     from: env().FROM_EMAIL,
     to,
     replyTo: env().NOTIFY_EMAIL,
@@ -53,7 +69,7 @@ export async function sendWaitlistDigest(
       `${r.full_name} — ${r.city} — ${r.email}${r.note?.trim() ? `\n    "${r.note.trim()}"` : ""}`,
   );
 
-  await resend().emails.send({
+  await deliver({
     from: env().FROM_EMAIL,
     to: env().NOTIFY_EMAIL,
     subject: `Waitlist — ${rows.length} new ${rows.length === 1 ? "name" : "names"}`,
@@ -94,7 +110,7 @@ export async function sendImmersionConfirmation(b: {
       ].join("\n")
     : `Your ${noun} yours once paid. The link to pay ${formatInr(b.amount)} follows from us by email.`;
 
-  await resend().emails.send({
+  await deliver({
     from: env().FROM_EMAIL,
     to: b.to,
     replyTo: env().NOTIFY_EMAIL,
@@ -136,7 +152,7 @@ type ImmersionBookingSummary = {
 export async function sendImmersionNotification(b: ImmersionBookingSummary) {
   const rule = "----------------------------------------";
   const seats = `${b.seats} ${b.seats === 1 ? "seat" : "seats"}`;
-  await resend().emails.send({
+  await deliver({
     from: env().FROM_EMAIL,
     to: env().NOTIFY_EMAIL,
     replyTo: b.email,
@@ -175,7 +191,7 @@ export async function sendImmersionPaidConfirmation(b: {
   amount: number;
 }) {
   const when = plain(formatWhen(b.ev, { range: true }));
-  await resend().emails.send({
+  await deliver({
     from: env().FROM_EMAIL,
     to: b.to,
     replyTo: env().NOTIFY_EMAIL,
@@ -206,7 +222,7 @@ export async function sendImmersionPaidNotification(b: {
   overBy: number;
 }) {
   const seats = `${b.seats} ${b.seats === 1 ? "seat" : "seats"}`;
-  await resend().emails.send({
+  await deliver({
     from: env().FROM_EMAIL,
     to: env().NOTIFY_EMAIL,
     replyTo: b.email,

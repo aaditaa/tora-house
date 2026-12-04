@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  bigserial,
   boolean,
   index,
   integer,
@@ -169,6 +170,12 @@ export const immersionBookings = pgTable(
     /** Razorpay's payment id (pay_…) and when it arrived, once she has paid. */
     paymentId: text("payment_id"),
     paidAt: timestamp("paid_at", { withTimezone: true }),
+    /**
+     * A keyed one-way hash of the network address the hold came from, so one
+     * connection cannot hold the whole room. Never the address itself; cleared once
+     * the hold is paid or has lapsed.
+     */
+    clientHash: text("client_hash"),
 
     source: text("source"),
     utm: jsonb("utm"),
@@ -191,3 +198,39 @@ export const immersionBookings = pgTable(
 export type ApplicationRow = typeof applications.$inferSelect;
 export type WaitlistRow = typeof waitlist.$inferSelect;
 export type ImmersionBookingRow = typeof immersionBookings.$inferSelect;
+
+/**
+ * Form posts turned away as automated: which form, why, and when. Nothing about
+ * the sender is kept, so bot volume is visible without holding anyone's details.
+ */
+export const blockedAttempts = pgTable(
+  "blocked_attempts",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    /** waitlist | immersion */
+    form: text("form").notNull(),
+    /** bot | rate_limited | honeypot | too_fast | hold_limit */
+    reason: text("reason").notNull(),
+  },
+  (table) => [index("blocked_attempts_created_at_idx").on(table.createdAt)],
+);
+
+/**
+ * The rate limiter's shared memory: one row per form post, keyed by a one-way
+ * hash of the network address. Rows older than a day are swept.
+ */
+export const rateHits = pgTable(
+  "rate_hits",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+    bucket: text("bucket").notNull(),
+    client: text("client").notNull(),
+  },
+  (table) => [
+    index("rate_hits_lookup_idx").on(table.bucket, table.client, table.at),
+  ],
+);

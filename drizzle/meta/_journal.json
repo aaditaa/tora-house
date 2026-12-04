@@ -29,6 +29,13 @@
       "when": 1795716618946,
       "tag": "0003_motionless_wind_dancer",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796388133896,
+      "tag": "0004_abuse_guards",
+      "breakpoints": true
     }
   ]
 }
