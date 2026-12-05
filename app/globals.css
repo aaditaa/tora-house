@@ -684,55 +684,6 @@
     }
   }
 
-  /* Age group chips. Square like every other control here; filled vetiver
-     once chosen. The radio input lies over its chip, invisible but live. */
-  .field-chip {
-    position: relative;
-    display: inline-flex;
-  }
-
-  .field-chip input {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-
-  .field-chip span {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    padding-inline: 1.125rem;
-    border: 1px solid var(--field-line);
-    font-size: 0.875rem;
-    color: var(--fg);
-    pointer-events: none;
-    transition:
-      background-color 200ms ease,
-      border-color 200ms ease,
-      color 200ms ease;
-  }
-
-  .field-chip input:hover + span {
-    border-color: var(--vetiver);
-  }
-
-  .field-chip input:checked + span {
-    background-color: var(--vetiver);
-    border-color: var(--vetiver);
-    color: var(--bone);
-  }
-
-  .field-chip input:focus-visible + span {
-    outline: 2px solid var(--brass-deep);
-    outline-offset: 3px;
-  }
-
-  fieldset[aria-invalid="true"] .field-chip span {
-    border-color: var(--field-error);
-  }
-
   /* The request form's panel: sand, with a vetiver edge. */
   .trial-form {
     background-color: var(--sand);

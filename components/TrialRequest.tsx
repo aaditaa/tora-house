@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { ZodType } from "zod";
 
 import { ContactEmail } from "@/components/ContactEmail";
-import { ChipField, Honeypot, TextField } from "@/components/form/Fields";
+import { Honeypot, SelectField, TextField } from "@/components/form/Fields";
 import { JOINED_KEY } from "@/lib/dismiss";
 import { newEventId, track } from "@/lib/meta";
 import {
@@ -147,12 +147,14 @@ export function TrialRequest({ source }: { source: string }) {
           onBlur={() => blur("full_name")}
           error={errors.full_name}
         />
-        <ChipField
-          name="tr_age_group"
-          legend="Your age group"
+        <SelectField
+          id="tr_age_group"
+          label="Your age group"
+          required
           value={values.age_group}
           options={AGE_GROUPS}
           onChange={(v) => set("age_group", v)}
+          onBlur={() => blur("age_group")}
           error={errors.age_group}
         />
         <TextField

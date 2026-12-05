@@ -67,8 +67,8 @@ export const TRIAL_STEPS: readonly TrialStep[] = [
   {
     phase: "For three months",
     title: "Your rhythm",
-    line: "Two one-to-one sessions a week, and a daily check-in.",
-    body: "The sessions are live, 45 minutes each, and follow your plan. The check-in is with your guide, every day. If you go quiet, the plan bends. It does not break.",
+    line: "Two one-to-one online sessions a week, and a daily check-in.",
+    body: "The sessions are online and live, 45 minutes each, and follow your plan. The check-in is with your guide, every day. If you go quiet, the plan bends. It does not break.",
     icon: "rhythm",
   },
   {

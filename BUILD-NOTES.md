@@ -478,8 +478,10 @@ the single contact address and a WhatsApp link wait on the owner's answer.
   are you, really?".
 - What it includes is a swipeable deck of square tiles (`PillarDeck` with
   `variant="tile"`), alternating vetiver and sand, each with a line icon, in the
-  order she meets them: discovery and movement calls, two one-to-one sessions a
-  week, a daily check-in, two immersions a month.
+  order she meets them: discovery and movement calls, two one-to-one online
+  sessions a week, a daily check-in, two immersions a month. Tile 3 describes
+  the guide as a yoga teacher who understands her and her lifestyle, not just
+  her own craft, in place of the booklet's "PhD in physical education".
 - "How it goes" is a six-step roadmap (`components/trial/steps.ts`): you ask,
   discovery call, posture and movement call, your plan, your rhythm, in company.
   Every line is from the booklet, and there are no days or weeks in it because
@@ -490,7 +492,7 @@ the single contact address and a WhatsApp link wait on the owner's answer.
   the other two were removed. Without JavaScript, or with reduced motion, every
   step is lit and the line is full.
 - The form (`components/TrialRequest.tsx`, `POST /api/trial`) takes a name, an
-  age group (chips: under 30, 30s, 40s, 50s, 60 or above; `AGE_GROUPS` in
+  age group (a dropdown: under 30, 30s, 40s, 50s, 60 or above; `AGE_GROUPS` in
   `lib/schemas.ts`) and a phone number, and a person calls back. It has the
   same guards as the waitlist (BotID, rate limit, honeypot, too-fast), logs
   blocks as form `trial`, and writes to `trial_requests` (migration `0005`,

@@ -276,61 +276,6 @@ export function RadioField({
   );
 }
 
-type ChipFieldProps = {
-  name: string;
-  legend: string;
-  helper?: ReactNode;
-  error?: string;
-  value: string;
-  options: readonly { value: string; label: string }[];
-  onChange: (value: string) => void;
-};
-
-/**
- * A short single choice laid out in a row: radio buttons drawn as chips, for
- * answers that fit on one tap each, such as an age group. The radio input stays
- * in place over its chip, so the keyboard and a screen reader get a radio group.
- */
-export function ChipField({
-  name,
-  legend,
-  helper,
-  error,
-  value,
-  options,
-  onChange,
-}: ChipFieldProps) {
-  return (
-    <fieldset
-      className="flex flex-col gap-3"
-      aria-invalid={error ? "true" : undefined}
-      aria-describedby={describedBy(name, helper, error)}
-    >
-      <legend className="t-meta pb-2 font-medium">{legend}</legend>
-      <Describe id={name} helper={helper} />
-      <div className="flex flex-wrap gap-2">
-        {options.map((option) => (
-          <label key={option.value} className="field-chip">
-            <input
-              type="radio"
-              name={name}
-              value={option.value}
-              checked={value === option.value}
-              onChange={() => onChange(option.value)}
-            />
-            <span>{option.label}</span>
-          </label>
-        ))}
-      </div>
-      {error ? (
-        <p id={`${name}-error`} className="t-meta field-error-text">
-          {error}
-        </p>
-      ) : null}
-    </fieldset>
-  );
-}
-
 type CheckboxFieldProps = {
   id: string;
   label: ReactNode;

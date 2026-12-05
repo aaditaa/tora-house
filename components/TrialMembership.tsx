@@ -26,13 +26,13 @@ const INCLUDES: readonly PillarCard[] = [
     tone: "green",
   },
   {
-    title: "Two one-to-one sessions a week",
-    body: "Live and one-to-one, 45 minutes each. They follow your plan across five disciplines: strength and mobility, yoga, breathwork and meditation, Ayurvedic daily rhythm, and pain management and recovery.",
+    title: "Two one-to-one online sessions a week",
+    body: "Online, live and one-to-one, 45 minutes each. They follow your plan across five disciplines: strength and mobility, yoga, breathwork and meditation, Ayurvedic daily rhythm, and pain management and recovery.",
     icon: <TrialIcon name="sessions" className="h-8 w-8" />,
   },
   {
     title: "A daily check-in with your guide",
-    body: "One person who knows you, every day. Ours is a yoga teacher with a PhD in physical education. If you go quiet, the plan bends. It does not break.",
+    body: "One person who knows you, every day. Ours is a yoga teacher who understands you and your lifestyle, not just her own craft. If you go quiet, the plan bends. It does not break.",
     icon: <TrialIcon name="daily" className="h-8 w-8" />,
     tone: "green",
   },
