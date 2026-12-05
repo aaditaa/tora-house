@@ -137,7 +137,7 @@ facts only you have.
 | `{{TBD}}` | `app/privacy/page.tsx` | 138  | How many named individuals can read what the forms collect.                                                        |
 | `{{TBD}}` | `app/privacy/page.tsx` | 153  | How long questionnaire answers are kept after a cohort closes.                                                     |
 | `{{TBD}}` | `app/privacy/page.tsx` | 155  | How long immersion bookings are kept after the session.                                                            |
-| `{{TBD}}` | `app/privacy/page.tsx` | 207  | How long founding membership requests (name, age, phone) are kept.                                                 |
+| `{{TBD}}` | `app/privacy/page.tsx` | 207  | How long trial membership requests (name, age group, phone) are kept.                                              |
 | `{{TBD}}` | `app/privacy/page.tsx` | 170  | Working days to action a deletion or access request.                                                               |
 | `{{TBD}}` | `app/privacy/page.tsx` | 180  | Registered entity name and address (the data fiduciary).                                                           |
 | `{{TBD}}` | `app/terms/page.tsx`   | 16   | Date the terms were last updated.                                                                                  |

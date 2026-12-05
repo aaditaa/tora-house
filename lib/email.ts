@@ -10,6 +10,7 @@ import {
   plain,
   type ImmersionEvent,
 } from "@/lib/immersions";
+import { ageGroupLabel } from "@/lib/schemas";
 
 let client: Resend | null = null;
 
@@ -241,26 +242,26 @@ export async function sendImmersionPaidNotification(b: {
 }
 
 /**
- * A founding membership request, to the team, one at a time: each one is a call
+ * A trial membership request, to the team, one at a time: each one is a call
  * to make. She gave no email, so there is nothing to send her.
  */
 export async function sendTrialNotification(b: {
   id: string;
   duplicate: boolean;
   fullName: string;
-  age: number;
+  ageGroup: string;
   phone: string;
 }) {
   const rule = "----------------------------------------";
   await deliver({
     from: env().FROM_EMAIL,
     to: env().NOTIFY_EMAIL,
-    subject: `Founding membership: ${b.fullName}, ${b.age}${b.duplicate ? " (asked again)" : ""}`,
+    subject: `Trial membership: ${b.fullName}, ${ageGroupLabel(b.ageGroup)}${b.duplicate ? " (asked again)" : ""}`,
     text: [
-      "A request for the founding membership.",
+      "A request for the trial membership.",
       rule,
       `Name:   ${b.fullName}`,
-      `Age:    ${b.age}`,
+      `Age:    ${ageGroupLabel(b.ageGroup)}`,
       `Phone:  ${b.phone}`,
       rule,
       b.duplicate

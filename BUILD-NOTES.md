@@ -462,26 +462,42 @@ the single contact address and a WhatsApp link wait on the owner's answer.
 - A WhatsApp link, tracked as Contact, shows beside "Message us" once
   `WHATSAPP_NUMBER` is set in `lib/config.ts`.
 
-### Founding membership in place of the High Tea one-pager, 5 December 2026
+### Trial membership in place of the High Tea one-pager, 5 December 2026
 
 - The home page shows the dated immersion one-pager only while its morning is
   still ahead (`feature.past` hides it). The four Immersions groups stay, and
   `/immersion-one` is unchanged.
-- `components/FoundingMembership.tsx` (`#founding`) takes its place: "The first
-  chapter, by invitation. Founding membership, for three months." What it
-  includes and ₹7,500 a month are copied from page 2 of the printed booklet;
-  change the two together. The site does not use the word "trial", which the
-  Baseline section argues against.
-- What it includes is a swipeable deck of square sand tiles (`PillarDeck` with
-  `variant="tile"`), one per item, each explained in the booklet's own words
-  from the pages that describe it. The section opens with the booklet's "How
+- `components/TrialMembership.tsx` (`#trial`) takes its place: "Come experience
+  the trial membership. Three months: one plan, one guide, one room. ₹7,500 a
+  month." The offer, what it includes and the price are from page 2 of the
+  printed booklet; change the two together. The booklet itself still says
+  "founding membership" and "by invitation"; the site now says "trial
+  membership" throughout, as asked.
+- Beside the heading sits the `hero` photograph (unused elsewhere) with a
+  vetiver price tag over its corner. The section opens with the booklet's "How
   are you, really?".
-- The form (`components/TrialRequest.tsx`, `POST /api/trial`) takes name, age and
-  phone, and a person calls back. It has the same guards as the waitlist (BotID,
-  rate limit, honeypot, too-fast), logs blocks as form `trial`, and writes to
-  `trial_requests` (migration `0005`), one row per phone number. Asking again
-  updates the row and is not a second Lead.
-- Meta: browser and server send one Lead (`content_name` "Founding membership",
+- What it includes is a swipeable deck of square tiles (`PillarDeck` with
+  `variant="tile"`), alternating vetiver and sand, each with a line icon, in the
+  order she meets them: discovery and movement calls, two one-to-one sessions a
+  week, a daily check-in, two immersions a month.
+- "How it goes" is a six-step roadmap (`components/trial/steps.ts`): you ask,
+  discovery call, posture and movement call, your plan, your rhythm, in company.
+  Every line is from the booklet, and there are no days or weeks in it because
+  the booklet gives none. On the home page it is sample A, the path
+  (`RoadmapPath`): a line that fills with green as she scrolls and lights each
+  step. Samples B (`RoadmapStepper`, plays through once) and C (`RoadmapPhases`,
+  three phases on a green band) are on `/samples/trial`, a temporary page that
+  is not linked, not in the sitemap and not indexed. Delete the page and the
+  two unused samples once one is chosen. All three show everything at once
+  under reduced motion or without JavaScript.
+- The form (`components/TrialRequest.tsx`, `POST /api/trial`) takes a name, an
+  age group (chips: under 30, 30s, 40s, 50s, 60 or above; `AGE_GROUPS` in
+  `lib/schemas.ts`) and a phone number, and a person calls back. It has the
+  same guards as the waitlist (BotID, rate limit, honeypot, too-fast), logs
+  blocks as form `trial`, and writes to `trial_requests` (migration `0005`,
+  column `age_group`), one row per phone number. Asking again updates the row
+  and is not a second Lead.
+- Meta: browser and server send one Lead (`content_name` "Trial membership",
   `content_category` "membership"), paired by event ID, only for a new saved
   request. The team gets one email per request (`sendTrialNotification`).
 - Export: `/api/export?table=trial_requests`.

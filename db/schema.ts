@@ -196,9 +196,9 @@ export const immersionBookings = pgTable(
 );
 
 /**
- * Requests for the founding membership: three months, by invitation. The form asks
- * only what is needed to call her back, so there is no email here. One row per
- * number; asking again updates it.
+ * Requests for the trial membership: three months. The form asks only what is
+ * needed to call her back, so there is no email here. One row per number; asking
+ * again updates it.
  */
 export const trialRequests = pgTable(
   "trial_requests",
@@ -211,8 +211,8 @@ export const trialRequests = pgTable(
       .defaultNow(),
 
     fullName: text("full_name").notNull(),
-    /** In years, as she gave it. */
-    age: integer("age").notNull(),
+    /** under-30 | 30s | 40s | 50s | 60-plus — AGE_GROUPS in lib/schemas.ts. */
+    ageGroup: text("age_group").notNull(),
     /** Indian numbers normalised to +91 before they land. */
     phone: text("phone").notNull(),
     /** new | called | joined | declined — set by hand once someone has called. */

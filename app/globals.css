@@ -627,27 +627,490 @@
     }
   }
 
-  /* The founding membership's deck: square sand tiles, numbered, one thing each.
-     Square at rest; a tile with more to say grows rather than clipping, and the
-     row stretches every tile to the tallest so they stay even. */
+  /* The trial membership's deck: square tiles, numbered, one thing each,
+     alternating vetiver and sand. Square at rest; a tile with more to say grows
+     rather than clipping, and the row stretches every tile to the tallest so
+     they stay even. The colour comes from .on-dark.bg-vetiver or .on-sand. */
   .deck-tile {
     width: min(78vw, 320px);
     aspect-ratio: 1 / 1;
     gap: 0.75rem;
     padding: 1.75rem;
     border-block-start: 0;
+  }
+
+  .deck-tile.on-sand {
     background-color: var(--sand);
+  }
+
+  .deck-tile-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding-block-end: 1.5rem;
   }
 
   .deck-tile-n {
     color: var(--accent-type);
-    padding-block-end: 1.5rem;
+  }
+
+  .deck-tile-icon {
+    color: var(--accent-type);
   }
 
   @media (min-width: 768px) {
     .deck-tile {
       width: 340px;
     }
+  }
+
+  /* --- the trial membership ---------------------------------------------- */
+
+  /* The price tag that sits over the corner of the photograph. */
+  .trial-tag {
+    position: absolute;
+    inset-inline-start: -0.75rem;
+    inset-block-end: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1.25rem 1.5rem;
+    color: var(--fg);
+  }
+
+  @media (min-width: 1024px) {
+    .trial-tag {
+      inset-inline-start: -2.5rem;
+    }
+  }
+
+  /* Age group chips. Square like every other control here; filled vetiver
+     once chosen. The radio input lies over its chip, invisible but live. */
+  .field-chip {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .field-chip input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .field-chip span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 1.125rem;
+    border: 1px solid var(--field-line);
+    font-size: 0.875rem;
+    color: var(--fg);
+    pointer-events: none;
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      color 200ms ease;
+  }
+
+  .field-chip input:hover + span {
+    border-color: var(--vetiver);
+  }
+
+  .field-chip input:checked + span {
+    background-color: var(--vetiver);
+    border-color: var(--vetiver);
+    color: var(--bone);
+  }
+
+  .field-chip input:focus-visible + span {
+    outline: 2px solid var(--brass-deep);
+    outline-offset: 3px;
+  }
+
+  fieldset[aria-invalid="true"] .field-chip span {
+    border-color: var(--field-error);
+  }
+
+  /* The request form's panel: sand, with a vetiver edge. */
+  .trial-form {
+    background-color: var(--sand);
+    border-inline-start: 4px solid var(--vetiver);
+    padding: 2rem 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .trial-form {
+      padding: 3rem;
+    }
+  }
+
+  /* Sample A, the path. */
+  .trial-path {
+    position: relative;
+  }
+
+  .trial-path-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+  }
+
+  .trial-path-rail {
+    position: absolute;
+    inset-inline-start: 21.5px;
+    width: 1px;
+    background-color: var(--rule);
+  }
+
+  .trial-path-fill {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: -1px;
+    width: 3px;
+    background-color: var(--vetiver);
+  }
+
+  .trial-path-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    column-gap: 1.5rem;
+  }
+
+  .trial-path-node {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--rule);
+    border-radius: 50%;
+    background-color: var(--bone);
+    color: var(--muted);
+    transition:
+      background-color 500ms var(--ease),
+      border-color 500ms var(--ease),
+      color 500ms var(--ease),
+      transform 500ms var(--ease);
+  }
+
+  .trial-path-step[data-lit="true"] .trial-path-node {
+    border-color: var(--vetiver);
+    background-color: var(--vetiver);
+    color: var(--bone);
+    transform: scale(1.06);
+  }
+
+  /* The step the line has just reached keeps a slow ring going. */
+  .trial-path-step[data-current="true"] .trial-path-node::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+    border: 1px solid var(--vetiver);
+    border-radius: 50%;
+    animation: trial-ring 2.4s var(--ease) infinite;
+  }
+
+  @keyframes trial-ring {
+    0% {
+      opacity: 0.7;
+      transform: scale(0.9);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.4);
+    }
+  }
+
+  .trial-path-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-block-start: 0.5rem;
+    opacity: 0.4;
+    transform: translateY(10px);
+    transition:
+      opacity 600ms var(--ease),
+      transform 600ms var(--ease);
+  }
+
+  .trial-path-step[data-lit="true"] .trial-path-body {
+    opacity: 1;
+    transform: none;
+  }
+
+  .trial-path-n {
+    margin-inline-end: 0.75rem;
+    color: var(--accent-type);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  /* Sample B, the stepper. Six stops on one line; the line fills to the
+     current one. Labels show from tablet up; a phone has the panel for them. */
+  .trial-stepper-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .trial-stepper-row::before,
+  .trial-stepper-row::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 21px;
+    inset-inline-start: calc(100% / 12);
+    height: 1px;
+    background-color: var(--rule);
+    width: calc(100% * 10 / 12);
+  }
+
+  .trial-stepper-row::after {
+    height: 3px;
+    inset-block-start: 20px;
+    background-color: var(--vetiver);
+    width: calc(100% * 10 / 12 * var(--p, 0));
+    transition: width 700ms var(--ease);
+  }
+
+  .trial-stepper-stop {
+    display: flex;
+    justify-content: center;
+  }
+
+  .trial-stepper-button {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--fg);
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .trial-stepper-node {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--rule);
+    border-radius: 50%;
+    background-color: var(--bone);
+    font-size: 0.8125rem;
+    color: var(--muted);
+    transition:
+      background-color 400ms var(--ease),
+      border-color 400ms var(--ease),
+      color 400ms var(--ease),
+      transform 400ms var(--ease);
+  }
+
+  .trial-stepper-button[data-state="done"] .trial-stepper-node {
+    border-color: var(--vetiver);
+    background-color: var(--bone);
+    color: var(--vetiver);
+  }
+
+  .trial-stepper-button[data-state="active"] .trial-stepper-node {
+    border-color: var(--vetiver);
+    background-color: var(--vetiver);
+    color: var(--bone);
+    transform: scale(1.12);
+  }
+
+  .trial-stepper-button:hover .trial-stepper-node {
+    border-color: var(--vetiver);
+  }
+
+  .trial-stepper-label {
+    display: none;
+    max-width: 12ch;
+    color: var(--fg-muted);
+    line-height: 1.35;
+  }
+
+  .trial-stepper-button[data-state="active"] .trial-stepper-label {
+    color: var(--fg);
+  }
+
+  @media (min-width: 768px) {
+    .trial-stepper-label {
+      display: block;
+    }
+  }
+
+  .trial-stepper-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 2rem 1.5rem 1.5rem;
+    color: var(--fg);
+    overflow: hidden;
+  }
+
+  @media (min-width: 768px) {
+    .trial-stepper-panel {
+      padding: 3rem 3rem 2rem;
+    }
+  }
+
+  .trial-stepper-timer {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    height: 3px;
+    width: 0;
+    background-color: var(--brass);
+  }
+
+  .trial-stepper-timer[data-playing="true"] {
+    animation: trial-timer linear forwards;
+  }
+
+  @keyframes trial-timer {
+    to {
+      width: 100%;
+    }
+  }
+
+  .trial-stepper-content {
+    display: grid;
+    gap: 2rem;
+    min-height: 15rem;
+    animation: trial-in 600ms var(--ease);
+  }
+
+  @media (min-width: 768px) {
+    .trial-stepper-content {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 3rem;
+    }
+  }
+
+  @keyframes trial-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .trial-stepper-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: start;
+    width: 7rem;
+    height: 7rem;
+    border: 1px solid var(--rule);
+    border-radius: 50%;
+    color: var(--accent-type);
+  }
+
+  .trial-stepper-play {
+    padding: 0.5rem 0;
+    border: 0;
+    border-block-end: 1px solid var(--rule);
+    background: none;
+    color: var(--fg);
+    letter-spacing: 0.08em;
+    cursor: pointer;
+  }
+
+  /* Sample C, the three phases on a green band. */
+  .trial-phases {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+    padding: 2.5rem 1.5rem;
+    color: var(--fg);
+  }
+
+  @media (min-width: 768px) {
+    .trial-phases {
+      padding: 3.5rem 3rem;
+    }
+  }
+
+  .trial-phases-line {
+    height: 1px;
+    background-color: color-mix(in srgb, var(--brass) 25%, transparent);
+  }
+
+  .trial-phases-line span {
+    display: block;
+    height: 1px;
+    background-color: var(--brass);
+    transform-origin: left;
+    transition: transform 1800ms var(--ease);
+  }
+
+  .trial-phase-n {
+    color: var(--accent-type);
+  }
+
+  .trial-phase-step {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    column-gap: 1rem;
+    align-items: start;
+  }
+
+  .trial-check {
+    width: 28px;
+    height: 28px;
+    stroke: var(--brass);
+    stroke-width: 1.25;
+  }
+
+  .trial-check path {
+    stroke-dasharray: 20;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 500ms var(--ease);
+    transition-delay: var(--d, 0ms);
+  }
+
+  .trial-phase,
+  .trial-phase-step > div {
+    transition:
+      opacity 700ms var(--ease),
+      transform 700ms var(--ease);
+    transition-delay: var(--d, 0ms);
+  }
+
+  .trial-phases[data-shown="false"] .trial-phases-line span {
+    transform: scaleX(0);
+  }
+
+  .trial-phases[data-shown="false"] .trial-phase {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  .trial-phases[data-shown="false"] .trial-check path {
+    stroke-dashoffset: 20;
+  }
+
+  .trial-phases[data-shown="false"] .trial-phase-step > div {
+    opacity: 0.35;
+  }
+
+  .trial-phases-close {
+    max-width: 30ch;
   }
 
   .t-h4 {

@@ -1,10 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 export type PillarCard = {
   title: string;
   body: string;
+  /** Tiles only: a small line icon beside the number. */
+  icon?: ReactNode;
+  /** Tiles only: "green" sets the tile on vetiver; the default is sand. */
+  tone?: "green" | "sand";
 };
 
 type PillarDeckProps = {
@@ -13,7 +23,7 @@ type PillarDeckProps = {
   cards: readonly PillarCard[];
   /**
    * "rule" (the default): the pillars' cards, a hairline over text. "tile":
-   * square sand cards, numbered, each one readable on its own.
+   * square cards on sand or vetiver, numbered, each one readable on its own.
    */
   variant?: "rule" | "tile";
 };
@@ -132,13 +142,22 @@ export function PillarDeck({
             role="group"
             aria-label={`${i + 1} of ${cards.length}`}
             className={
-              variant === "tile" ? "deck-card deck-tile on-sand" : "deck-card"
+              variant === "tile"
+                ? card.tone === "green"
+                  ? "deck-card deck-tile on-dark bg-vetiver"
+                  : "deck-card deck-tile on-sand"
+                : "deck-card"
             }
           >
             {variant === "tile" ? (
-              <p className="t-numeral deck-tile-n" aria-hidden="true">
-                {String(i + 1).padStart(2, "0")}
-              </p>
+              <div className="deck-tile-head" aria-hidden="true">
+                <p className="t-numeral deck-tile-n">
+                  {String(i + 1).padStart(2, "0")}
+                </p>
+                {card.icon ? (
+                  <span className="deck-tile-icon">{card.icon}</span>
+                ) : null}
+              </div>
             ) : null}
             <h3 className={variant === "tile" ? "t-h3" : "t-h4"}>
               {card.title}

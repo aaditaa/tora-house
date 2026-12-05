@@ -1,5 +1,5 @@
 {
-  "id": "bae0be74-b061-40a4-bddd-224d185bdf4b",
+  "id": "44bcc0ad-96b5-404b-a0f9-6a780ff785d3",
   "prevId": "7bf1b65e-b6cc-4fa6-8632-0338021d6b57",
   "version": "7",
   "dialect": "postgresql",
@@ -525,9 +525,9 @@
           "primaryKey": false,
           "notNull": true
         },
-        "age": {
-          "name": "age",
-          "type": "integer",
+        "age_group": {
+          "name": "age_group",
+          "type": "text",
           "primaryKey": false,
           "notNull": true
         },

@@ -54,7 +54,7 @@ export async function upsertWaitlistEntry(
 
 export type TrialRequestInsert = {
   fullName: string;
-  age: number;
+  ageGroup: string;
   phone: string;
   source: string | null;
   utm: Record<string, string> | null;
@@ -62,21 +62,21 @@ export type TrialRequestInsert = {
 };
 
 /**
- * A request for the founding membership. Keyed by phone number, so asking twice
+ * A request for the trial membership. Keyed by phone number, so asking twice
  * updates her request rather than adding a second; `duplicate` says which.
  */
 export async function upsertTrialRequest(
   v: TrialRequestInsert,
 ): Promise<UpsertResult> {
   const rows = await db().execute<{ id: string; updated: boolean }>(sql`
-    insert into trial_requests (full_name, age, phone, source, utm, referrer)
+    insert into trial_requests (full_name, age_group, phone, source, utm, referrer)
     values (
-      ${v.fullName}, ${v.age}, ${v.phone}, ${v.source},
+      ${v.fullName}, ${v.ageGroup}, ${v.phone}, ${v.source},
       ${v.utm ? JSON.stringify(v.utm) : null}::jsonb, ${v.referrer}
     )
     on conflict (phone) do update set
       full_name = excluded.full_name,
-      age = excluded.age,
+      age_group = excluded.age_group,
       source = coalesce(excluded.source, trial_requests.source),
       utm = coalesce(excluded.utm, trial_requests.utm),
       referrer = coalesce(excluded.referrer, trial_requests.referrer)

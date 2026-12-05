@@ -6,27 +6,28 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { ZodType } from "zod";
 
 import { ContactEmail } from "@/components/ContactEmail";
-import { Honeypot, TextField } from "@/components/form/Fields";
+import { ChipField, Honeypot, TextField } from "@/components/form/Fields";
 import { JOINED_KEY } from "@/lib/dismiss";
 import { newEventId, track } from "@/lib/meta";
 import {
+  AGE_GROUPS,
   trialRequestFieldsSchema,
   validateField,
   validateFields,
 } from "@/lib/schemas";
 import { readReferrer, readUtm } from "@/lib/utm";
 
-type Values = { full_name: string; age: string; phone: string };
-const EMPTY: Values = { full_name: "", age: "", phone: "" };
+type Values = { full_name: string; age_group: string; phone: string };
+const EMPTY: Values = { full_name: "", age_group: "", phone: "" };
 
 const SHAPE = trialRequestFieldsSchema.shape as unknown as Record<
   string,
   ZodType
 >;
-const FIELDS = ["full_name", "age", "phone"] as const;
+const FIELDS = ["full_name", "age_group", "phone"] as const;
 
 /**
- * The founding membership request: three fields and a person calls her back.
+ * The trial membership request: three fields and a person calls her back.
  * Built like the waitlist form, with the same guards, and Lead is sent to Meta
  * only for a request the server saved for the first time.
  */
@@ -78,7 +79,7 @@ export function TrialRequest({ source }: { source: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           full_name: values.full_name,
-          age: values.age.trim(),
+          age_group: values.age_group,
           phone: values.phone,
           source,
           website: honeypot,
@@ -106,7 +107,7 @@ export function TrialRequest({ source }: { source: string }) {
         track(
           "Lead",
           {
-            content_name: "Founding membership",
+            content_name: "Trial membership",
             content_category: "membership",
           },
           metaEventId,
@@ -135,10 +136,10 @@ export function TrialRequest({ source }: { source: string }) {
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-7">
-      <div className="grid grid-cols-1 gap-x-8 gap-y-7 md:grid-cols-3">
+      <div className="flex flex-col gap-7">
         <TextField
           id="tr_full_name"
-          label="Full name"
+          label="Your name"
           required
           autoComplete="name"
           value={values.full_name}
@@ -146,15 +147,13 @@ export function TrialRequest({ source }: { source: string }) {
           onBlur={() => blur("full_name")}
           error={errors.full_name}
         />
-        <TextField
-          id="tr_age"
-          label="Age"
-          required
-          inputMode="numeric"
-          value={values.age}
-          onChange={(v) => set("age", v)}
-          onBlur={() => blur("age")}
-          error={errors.age}
+        <ChipField
+          name="tr_age_group"
+          legend="Your age group"
+          value={values.age_group}
+          options={AGE_GROUPS}
+          onChange={(v) => set("age_group", v)}
+          error={errors.age_group}
         />
         <TextField
           id="tr_phone"
@@ -185,11 +184,13 @@ export function TrialRequest({ source }: { source: string }) {
             className="btn btn-brass"
             disabled={status === "submitting"}
           >
-            {status === "submitting" ? "Sending…" : "Request an invitation"}
+            {status === "submitting"
+              ? "Sending…"
+              : "Request the trial membership"}
           </button>
         </div>
         <p className="t-meta text-fg-muted">
-          Sending this means we may call or message you about the founding
+          Sending this means we may call or message you about the trial
           membership. The{" "}
           <Link href="/privacy" className="link">
             privacy note

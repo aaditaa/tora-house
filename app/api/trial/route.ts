@@ -17,8 +17,8 @@ import { MIN_FILL_MS, trialRequestPayloadSchema } from "@/lib/schemas";
 export const runtime = "nodejs";
 
 /**
- * The founding membership request: name, age and phone, saved for a person to
- * call back. The same guards as the waitlist, in the same order, and the same
+ * The trial membership request: name, age group and phone, saved for a person
+ * to call back. The same guards as the waitlist, in the same order, and the same
  * rule for Meta: only a saved request is a Lead.
  */
 export async function POST(request: Request) {
@@ -71,7 +71,7 @@ export async function POST(request: Request) {
   try {
     result = await upsertTrialRequest({
       fullName,
-      age: data.age,
+      ageGroup: data.age_group,
       phone: data.phone,
       source,
       utm: data.utm ?? null,
@@ -100,7 +100,7 @@ export async function POST(request: Request) {
           ...metaUser,
         },
         custom: {
-          content_name: "Founding membership",
+          content_name: "Trial membership",
           content_category: "membership",
         },
       }),
@@ -113,7 +113,7 @@ export async function POST(request: Request) {
       id: result.id,
       duplicate: result.duplicate,
       fullName,
-      age: data.age,
+      ageGroup: data.age_group,
       phone: data.phone,
     });
   } catch (error) {

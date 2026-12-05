@@ -2,7 +2,7 @@ CREATE TABLE "trial_requests" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"full_name" text NOT NULL,
-	"age" integer NOT NULL,
+	"age_group" text NOT NULL,
 	"phone" text NOT NULL,
 	"status" text DEFAULT 'new' NOT NULL,
 	"source" text,

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { CITIES } from "@/lib/config";
 
 /**
- * The schemas for the forms on the site: the waitlist, the founding membership
+ * The schemas for the forms on the site: the waitlist, the trial membership
  * request and the immersion booking.
  * Each is used by the browser for per-field validation and by its API route for the
  * authoritative check. The client never decides what is valid.
@@ -131,18 +131,38 @@ export const immersionBookingPayloadSchema = immersionBookingFieldsSchema
   .extend({ immersion_slug: z.string().min(1).max(80) });
 
 /**
- * The founding membership request: a name, an age and a number to call her back
- * on. Nothing more, because a person follows it up by phone. The age is in years;
- * the club is built for women 40 to 60, but the form takes any adult age and the
- * person who calls reads it.
+ * Age groups for the trial membership request, as she reads them. The value is
+ * what is stored; the label is what the form and the email show. A group rather
+ * than an exact age: it is all a first call needs, and it is less to ask.
+ */
+export const AGE_GROUPS = [
+  { value: "under-30", label: "Under 30" },
+  { value: "30s", label: "30s" },
+  { value: "40s", label: "40s" },
+  { value: "50s", label: "50s" },
+  { value: "60-plus", label: "60 or above" },
+] as const;
+
+export type AgeGroup = (typeof AGE_GROUPS)[number]["value"];
+
+const AGE_GROUP_VALUES = AGE_GROUPS.map((g) => g.value) as [
+  AgeGroup,
+  ...AgeGroup[],
+];
+
+export function ageGroupLabel(value: string): string {
+  return AGE_GROUPS.find((g) => g.value === value)?.label ?? value;
+}
+
+/**
+ * The trial membership request: a name, an age group and a number to call her
+ * back on. Nothing more, because a person follows it up by phone.
  */
 export const trialRequestFieldsSchema = z.object({
   full_name: shortText("Please tell us your name.", 120),
-  age: z.coerce
-    .number({ message: "Please tell us your age, in years." })
-    .int("Your age in whole years, please.")
-    .min(18, "Please tell us your age, in years.")
-    .max(99, "Please tell us your age, in years."),
+  age_group: z.enum(AGE_GROUP_VALUES, {
+    message: "Please choose your age group.",
+  }),
   phone,
 });
 
