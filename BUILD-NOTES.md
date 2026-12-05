@@ -461,3 +461,27 @@ the single contact address and a WhatsApp link wait on the owner's answer.
   the footer, the legal pages, the payment page and the immersion's links.
 - A WhatsApp link, tracked as Contact, shows beside "Message us" once
   `WHATSAPP_NUMBER` is set in `lib/config.ts`.
+
+### Founding membership in place of the High Tea one-pager, 5 December 2026
+
+- The home page shows the dated immersion one-pager only while its morning is
+  still ahead (`feature.past` hides it). The four Immersions groups stay, and
+  `/immersion-one` is unchanged.
+- `components/FoundingMembership.tsx` (`#founding`) takes its place: "The first
+  chapter, by invitation. Founding membership, for three months." What it
+  includes and ₹7,500 a month are copied from page 2 of the printed booklet;
+  change the two together. The site does not use the word "trial", which the
+  Baseline section argues against.
+- The form (`components/TrialRequest.tsx`, `POST /api/trial`) takes name, age and
+  phone, and a person calls back. It has the same guards as the waitlist (BotID,
+  rate limit, honeypot, too-fast), logs blocks as form `trial`, and writes to
+  `trial_requests` (migration `0005`), one row per phone number. Asking again
+  updates the row and is not a second Lead.
+- Meta: browser and server send one Lead (`content_name` "Founding membership",
+  `content_category` "membership"), paired by event ID, only for a new saved
+  request. The team gets one email per request (`sendTrialNotification`).
+- Export: `/api/export?table=trial_requests`.
+- Meta's no-code event setup has three rules of its own (seen in the pixel's
+  live config on 5 December): a Lead on every home page load, a Lead on a click
+  on the immersion card text, and an InitiateCheckout on any "reserve seat"
+  click. They inflate Meta's counts and can only be removed in Events Manager.

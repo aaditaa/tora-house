@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { allRows } from "@/db/queries";
+import { allRows, EXPORT_TABLES, type ExportTable } from "@/db/queries";
 import { env } from "@/lib/env";
 import { sameSecret } from "@/lib/guard";
 
@@ -25,13 +25,14 @@ export async function GET(request: Request) {
     return NextResponse.json({ ok: false }, { status: 401 });
   }
 
-  const table = new URL(request.url).searchParams.get("table");
-  if (table !== "applications" && table !== "waitlist") {
+  const asked = new URL(request.url).searchParams.get("table");
+  if (!EXPORT_TABLES.includes(asked as ExportTable)) {
     return NextResponse.json(
-      { ok: false, error: "table must be applications or waitlist" },
+      { ok: false, error: `table must be one of: ${EXPORT_TABLES.join(", ")}` },
       { status: 400 },
     );
   }
+  const table = asked as ExportTable;
 
   const rows = await allRows(table);
   const csv = toCsv(rows);

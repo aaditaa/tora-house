@@ -195,9 +195,43 @@ export const immersionBookings = pgTable(
   ],
 );
 
+/**
+ * Requests for the founding membership: three months, by invitation. The form asks
+ * only what is needed to call her back, so there is no email here. One row per
+ * number; asking again updates it.
+ */
+export const trialRequests = pgTable(
+  "trial_requests",
+  {
+    id: uuid("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+
+    fullName: text("full_name").notNull(),
+    /** In years, as she gave it. */
+    age: integer("age").notNull(),
+    /** Indian numbers normalised to +91 before they land. */
+    phone: text("phone").notNull(),
+    /** new | called | joined | declined — set by hand once someone has called. */
+    status: text("status").notNull().default("new"),
+
+    source: text("source"),
+    utm: jsonb("utm"),
+    referrer: text("referrer"),
+  },
+  (table) => [
+    uniqueIndex("trial_requests_phone_idx").on(table.phone),
+    index("trial_requests_created_at_idx").on(table.createdAt.desc()),
+  ],
+);
+
 export type ApplicationRow = typeof applications.$inferSelect;
 export type WaitlistRow = typeof waitlist.$inferSelect;
 export type ImmersionBookingRow = typeof immersionBookings.$inferSelect;
+export type TrialRequestRow = typeof trialRequests.$inferSelect;
 
 /**
  * Form posts turned away as automated: which form, why, and when. Nothing about
@@ -210,7 +244,7 @@ export const blockedAttempts = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
-    /** waitlist | immersion */
+    /** waitlist | immersion | trial */
     form: text("form").notNull(),
     /** bot | rate_limited | honeypot | too_fast | hold_limit */
     reason: text("reason").notNull(),

@@ -49,7 +49,7 @@ type TextFieldProps = Base & {
   onBlur?: (event: FocusEvent<HTMLInputElement>) => void;
   type?: "text" | "email" | "tel";
   autoComplete?: string;
-  inputMode?: "text" | "email" | "tel";
+  inputMode?: "text" | "email" | "tel" | "numeric";
   placeholder?: string;
 };
 

@@ -3,6 +3,7 @@ import { Baseline } from "@/components/Baseline";
 import { Concierge } from "@/components/Concierge";
 import { Cover } from "@/components/Cover";
 import { Footer } from "@/components/Footer";
+import { FoundingMembership } from "@/components/FoundingMembership";
 import { Hero } from "@/components/Hero";
 import { Immersions } from "@/components/Immersions";
 import { Invitation } from "@/components/Invitation";
@@ -110,7 +111,13 @@ export default async function Home() {
         <Baseline />
         <Method />
         <Concierge />
-        <Immersions feature={feature} left={left} />
+        {/* The dated one-pager shows only while its morning is still ahead. Once
+            it has run, the founding membership takes its place. */}
+        <Immersions
+          feature={feature && !feature.past ? feature : null}
+          left={left}
+        />
+        <FoundingMembership />
         <TheRoom />
         <WhoFor />
         <WaitlistBand />

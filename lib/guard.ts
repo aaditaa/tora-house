@@ -17,7 +17,7 @@ import { allow, clientIp } from "@/lib/rate-limit";
  * real woman is never turned away because a guard could not count.
  */
 
-export type GuardedForm = "waitlist" | "immersion";
+export type GuardedForm = "waitlist" | "immersion" | "trial";
 export type BlockReason =
   "bot" | "rate_limited" | "honeypot" | "too_fast" | "hold_limit";
 

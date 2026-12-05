@@ -52,6 +52,41 @@ export async function upsertWaitlistEntry(
   return { id: String(row.id), duplicate: Boolean(row.updated) };
 }
 
+export type TrialRequestInsert = {
+  fullName: string;
+  age: number;
+  phone: string;
+  source: string | null;
+  utm: Record<string, string> | null;
+  referrer: string | null;
+};
+
+/**
+ * A request for the founding membership. Keyed by phone number, so asking twice
+ * updates her request rather than adding a second; `duplicate` says which.
+ */
+export async function upsertTrialRequest(
+  v: TrialRequestInsert,
+): Promise<UpsertResult> {
+  const rows = await db().execute<{ id: string; updated: boolean }>(sql`
+    insert into trial_requests (full_name, age, phone, source, utm, referrer)
+    values (
+      ${v.fullName}, ${v.age}, ${v.phone}, ${v.source},
+      ${v.utm ? JSON.stringify(v.utm) : null}::jsonb, ${v.referrer}
+    )
+    on conflict (phone) do update set
+      full_name = excluded.full_name,
+      age = excluded.age,
+      source = coalesce(excluded.source, trial_requests.source),
+      utm = coalesce(excluded.utm, trial_requests.utm),
+      referrer = coalesce(excluded.referrer, trial_requests.referrer)
+    returning id, (xmax <> 0) as updated
+  `);
+
+  const row = rowsOf(rows)[0]!;
+  return { id: String(row.id), duplicate: Boolean(row.updated) };
+}
+
 /** Waitlist joins since a given time, for the daily digest. */
 export type ImmersionBookingInsert = {
   immersionSlug: string;
@@ -280,11 +315,20 @@ export async function waitlistSince(since: Date) {
 }
 
 /** Every row of a table, newest first, for the CSV export. */
-export async function allRows(table: "applications" | "waitlist") {
+export const EXPORT_TABLES = [
+  "applications",
+  "waitlist",
+  "trial_requests",
+] as const;
+export type ExportTable = (typeof EXPORT_TABLES)[number];
+
+export async function allRows(table: ExportTable) {
   const query =
     table === "applications"
       ? sql`select * from applications order by created_at desc`
-      : sql`select * from waitlist order by created_at desc`;
+      : table === "waitlist"
+        ? sql`select * from waitlist order by created_at desc`
+        : sql`select * from trial_requests order by created_at desc`;
   const rows = await db().execute<Record<string, unknown>>(query);
   return rowsOf(rows);
 }

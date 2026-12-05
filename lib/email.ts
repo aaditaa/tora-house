@@ -239,3 +239,36 @@ export async function sendImmersionPaidNotification(b: {
     ].join("\n"),
   });
 }
+
+/**
+ * A founding membership request, to the team, one at a time: each one is a call
+ * to make. She gave no email, so there is nothing to send her.
+ */
+export async function sendTrialNotification(b: {
+  id: string;
+  duplicate: boolean;
+  fullName: string;
+  age: number;
+  phone: string;
+}) {
+  const rule = "----------------------------------------";
+  await deliver({
+    from: env().FROM_EMAIL,
+    to: env().NOTIFY_EMAIL,
+    subject: `Founding membership: ${b.fullName}, ${b.age}${b.duplicate ? " (asked again)" : ""}`,
+    text: [
+      "A request for the founding membership.",
+      rule,
+      `Name:   ${b.fullName}`,
+      `Age:    ${b.age}`,
+      `Phone:  ${b.phone}`,
+      rule,
+      b.duplicate
+        ? "This number had already asked; the request was updated rather than added twice."
+        : "A new request. She is waiting to hear back on this number.",
+      "",
+      "Once someone has called, mark it in Neon:",
+      `  update trial_requests set status = 'called' where id = '${b.id}';`,
+    ].join("\n"),
+  });
+}

@@ -19,14 +19,14 @@ export default function PrivacyPage() {
     >
       <LegalSection heading="The short version">
         <p className="t-body">
-          Two forms on this site collect information: the waitlist and the
-          booking form for an immersion. Both are read by the small team running{" "}
-          {BRAND_NAME}. A questionnaire that used to be here has been taken
-          down; what was sent through it is still held, and is described below.
-          The site also runs Meta&apos;s pixel on every page, to measure our ads
-          on Facebook and Instagram; what Meta receives is set out below.
-          Nothing is sold, and you can have everything we hold deleted by
-          sending one email.
+          Three forms on this site collect information: the waitlist, the
+          request for a founding membership, and the booking form for an
+          immersion. All three are read by the small team running {BRAND_NAME}.
+          A questionnaire that used to be here has been taken down; what was
+          sent through it is still held, and is described below. The site also
+          runs Meta&apos;s pixel on every page, to measure our ads on Facebook
+          and Instagram; what Meta receives is set out below. Nothing is sold,
+          and you can have everything we hold deleted by sending one email.
         </p>
       </LegalSection>
 
@@ -36,6 +36,14 @@ export default function PrivacyPage() {
           line of your own. It is used to write to you when the next cohort
           opens or when a chapter opens in another city. It is not a newsletter
           and it will not become one.
+        </p>
+      </LegalSection>
+
+      <LegalSection heading="If you request an invitation">
+        <p className="t-body">
+          The request for a founding membership collects your name, your age and
+          a phone number. It is used to call or message you about the founding
+          membership, and for nothing else. It does not add you to the waitlist.
         </p>
       </LegalSection>
 
@@ -131,17 +139,18 @@ export default function PrivacyPage() {
         <p className="t-body">
           Every page on this site loads Meta&apos;s pixel, for every visitor. It
           tells Meta which pages you open here and when you see the immersion,
-          open the booking form, reach the payment step, pay, or join the
-          waitlist, with the amount where there is one. With that go your
-          browser and device details, your IP address and Meta&apos;s own
-          identifiers for your browser.
+          open the booking form, reach the payment step, pay, join the waitlist
+          or request an invitation, with the amount where there is one. With
+          that go your browser and device details, your IP address and
+          Meta&apos;s own identifiers for your browser.
         </p>
         <p className="t-body">
-          When you join the waitlist, book a seat or pay, our server also sends
-          Meta the same event directly, with your email address, phone number if
-          you gave one, and first name, each scrambled (SHA-256 hashed) before
-          it leaves us. Meta uses the scrambled values to match the visit to a
-          Meta account, so we can see which ads bring people who book.
+          When you join the waitlist, request an invitation, book a seat or pay,
+          our server also sends Meta the same event directly, with your email
+          address and phone number, whichever of them you gave, and your first
+          name, each scrambled (SHA-256 hashed) before it leaves us. Meta uses
+          the scrambled values to match the visit to a Meta account, so we can
+          see which ads bring people who book.
         </p>
         <p className="t-body">
           We use this to measure and improve our ads. What Meta does with it is
@@ -195,8 +204,9 @@ export default function PrivacyPage() {
           Questionnaire answers are kept for {"{{TBD}}"} after the cohort they
           relate to closes, so that we can come back to the people who sent them
           when a later cohort opens. Immersion bookings are kept for {"{{TBD}}"}{" "}
-          after the session. Waitlist entries are kept until you ask to be
-          removed. After that, records are deleted rather than archived.
+          after the session. Requests for the founding membership are kept for{" "}
+          {"{{TBD}}"}. Waitlist entries are kept until you ask to be removed.
+          After that, records are deleted rather than archived.
         </p>
       </LegalSection>
 
@@ -204,7 +214,9 @@ export default function PrivacyPage() {
         <p className="t-body">
           There are no pre-ticked boxes on this site. Joining the waitlist is
           itself the request to hear from us, and the line beside its button
-          says so. Booking a seat is a request for that seat and nothing more.
+          says so. Requesting an invitation is a request to be called about the
+          founding membership, and the line beside its button says so too.
+          Booking a seat is a request for that seat and nothing more.
         </p>
         <p className="t-body">
           You can withdraw consent, ask for a copy of what we hold, correct it,

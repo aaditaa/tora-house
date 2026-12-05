@@ -3,7 +3,8 @@ import { z } from "zod";
 import { CITIES } from "@/lib/config";
 
 /**
- * The schemas for the two forms on the site: the waitlist and the immersion booking.
+ * The schemas for the forms on the site: the waitlist, the founding membership
+ * request and the immersion booking.
  * Each is used by the browser for per-field validation and by its API route for the
  * authoritative check. The client never decides what is valid.
  *
@@ -128,6 +129,26 @@ export const immersionBookingFieldsSchema = z.object({
 export const immersionBookingPayloadSchema = immersionBookingFieldsSchema
   .extend(metaSchema.shape)
   .extend({ immersion_slug: z.string().min(1).max(80) });
+
+/**
+ * The founding membership request: a name, an age and a number to call her back
+ * on. Nothing more, because a person follows it up by phone. The age is in years;
+ * the club is built for women 40 to 60, but the form takes any adult age and the
+ * person who calls reads it.
+ */
+export const trialRequestFieldsSchema = z.object({
+  full_name: shortText("Please tell us your name.", 120),
+  age: z.coerce
+    .number({ message: "Please tell us your age, in years." })
+    .int("Your age in whole years, please.")
+    .min(18, "Please tell us your age, in years.")
+    .max(99, "Please tell us your age, in years."),
+  phone,
+});
+
+export const trialRequestPayloadSchema = trialRequestFieldsSchema.extend(
+  metaSchema.shape,
+);
 
 export type WaitlistPayload = z.infer<typeof waitlistPayloadSchema>;
 
