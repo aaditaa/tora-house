@@ -483,13 +483,12 @@ the single contact address and a WhatsApp link wait on the owner's answer.
 - "How it goes" is a six-step roadmap (`components/trial/steps.ts`): you ask,
   discovery call, posture and movement call, your plan, your rhythm, in company.
   Every line is from the booklet, and there are no days or weeks in it because
-  the booklet gives none. On the home page it is sample A, the path
-  (`RoadmapPath`): a line that fills with green as she scrolls and lights each
-  step. Samples B (`RoadmapStepper`, plays through once) and C (`RoadmapPhases`,
-  three phases on a green band) are on `/samples/trial`, a temporary page that
-  is not linked, not in the sitemap and not indexed. Delete the page and the
-  two unused samples once one is chosen. All three show everything at once
-  under reduced motion or without JavaScript.
+  the booklet gives none. It is drawn as a path (`RoadmapPath`): a line that
+  fills with green as she scrolls and lights each step as it reaches it. Two
+  other samples, a self-playing stepper and three phases on a green band, were
+  built and shown on a temporary page; the path was chosen on 5 December and
+  the other two were removed. Without JavaScript, or with reduced motion, every
+  step is lit and the line is full.
 - The form (`components/TrialRequest.tsx`, `POST /api/trial`) takes a name, an
   age group (chips: under 30, 30s, 40s, 50s, 60 or above; `AGE_GROUPS` in
   `lib/schemas.ts`) and a phone number, and a person calls back. It has the

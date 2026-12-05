@@ -9,7 +9,7 @@ import { TRIAL_STEPS } from "@/components/trial/steps";
 type Rail = { start: number; length: number; fill: number };
 
 /**
- * Sample A, the path. One vertical line through the six steps that fills with
+ * The roadmap, as a path. One vertical line through the six steps that fills with
  * green as she scrolls, lighting each step as the line reaches it.
  *
  * Until it has measured (no JavaScript, or before hydration) every step is lit

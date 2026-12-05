@@ -13,18 +13,12 @@ export type TrialStep = {
   title: string;
   /** One short line: what this step is. */
   line: string;
-  /** The rest, for the variants with room to say it. */
+  /** The rest of it, under the line. */
   body: string;
   icon: TrialIconName;
   /** Photographs of the immersions, for the step that is about them. */
   photos?: readonly { src: string; alt: string }[];
 };
-
-export const TRIAL_PHASES: readonly TrialPhase[] = [
-  "Before you begin",
-  "To begin",
-  "For three months",
-];
 
 export const IMMERSION_PHOTOS = [
   {
