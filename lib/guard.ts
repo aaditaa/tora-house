@@ -1,5 +1,7 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
+import { checkBotId } from "botid/server";
+
 import {
   openHoldsFrom,
   recordBlockedAttempt,
@@ -61,8 +63,23 @@ export async function overRateLimit(
     if (Math.random() < 0.02) await sweepGuardData().catch(() => undefined);
     return hits > RATE_LIMIT;
   } catch (error) {
-    console.warn("[guard] shared rate limit unavailable", error);
+    console.error("[guard] shared rate limit unavailable", error);
     return !allow(`${form}:${clientIp(request)}`);
+  }
+}
+
+/**
+ * Vercel BotID's verdict on this post. It can only run on Vercel, so elsewhere
+ * (a local server) it is skipped; and if the check itself fails, the post goes
+ * on to the other guards rather than being refused.
+ */
+export async function flaggedAsBot(): Promise<boolean> {
+  if (!process.env.VERCEL) return false;
+  try {
+    return (await checkBotId()).isBot;
+  } catch (error) {
+    console.error("[guard] BotID check failed; the post goes on", error);
+    return false;
   }
 }
 
@@ -74,7 +91,7 @@ export async function recordBlocked(
   try {
     await recordBlockedAttempt(form, reason);
   } catch (error) {
-    console.warn("[guard] could not record a blocked post", error);
+    console.error("[guard] could not record a blocked post", error);
   }
 }
 
@@ -107,7 +124,7 @@ export async function tooManyHolds(
     );
     return open >= MAX_OPEN_HOLDS_PER_CLIENT;
   } catch (error) {
-    console.warn("[guard] hold count unavailable", error);
+    console.error("[guard] hold count unavailable", error);
     return false;
   }
 }
@@ -120,7 +137,7 @@ export async function noteHoldClient(
   try {
     await setBookingClient(bookingId, clientHash(request));
   } catch (error) {
-    console.warn("[guard] could not note the hold's connection", error);
+    console.error("[guard] could not note the hold's connection", error);
   }
 }
 

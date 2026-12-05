@@ -6,12 +6,27 @@ import { upsertWaitlistEntry } from "@/db/queries";
 import { SITE_URL } from "@/lib/config";
 import { requestUser, sendMetaEventQuietly } from "@/lib/meta-capi";
 import { sendWaitlistEmail } from "@/lib/email";
-import { overRateLimit, recordBlocked, trapReason } from "@/lib/guard";
+import {
+  flaggedAsBot,
+  overRateLimit,
+  recordBlocked,
+  trapReason,
+} from "@/lib/guard";
 import { MIN_FILL_MS, waitlistPayloadSchema } from "@/lib/schemas";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
+  // Vercel BotID first. A person wrongly flagged is told it did not go through
+  // and can write to us, rather than being dropped without a word.
+  if (await flaggedAsBot()) {
+    after(() => recordBlocked("waitlist", "bot"));
+    return NextResponse.json(
+      { ok: false, error: "unverified" },
+      { status: 403 },
+    );
+  }
+
   if (await overRateLimit("waitlist", request)) {
     after(() => recordBlocked("waitlist", "rate_limited"));
     return NextResponse.json(

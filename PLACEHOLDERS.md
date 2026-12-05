@@ -423,7 +423,8 @@ The three owner facts were settled the same day, and no pink placeholder is left
 
 The five links are in `lib/landing.ts`:
 
-- **contact** is `thetorrahouse@gmail.com`, spelt as the brief gives it, with two r's.
+- **contact** is `thetorrahouse@gmail.com` (two r's, confirmed by the owner on 5 December 2026), set once as `CONTACT_EMAIL` in `lib/config.ts` and used on every page.
+- **WhatsApp** is `WHATSAPP_NUMBER` in `lib/config.ts`. Null for now, so no WhatsApp link shows; set it to the number in international form without + or spaces.
   The house name has one. Check it before the ads run; a wrong address loses every
   question sent to it.
 - **map** is a Google Maps search for Maison de Medusa, Whitefield. Replace it with the

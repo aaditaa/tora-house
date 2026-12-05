@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withBotId } from "botid/next/config";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -39,4 +40,6 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Vercel BotID: proxies its check script through this site, so no third-party
+// request is made from the visitor's browser for it.
+export default withBotId(nextConfig);

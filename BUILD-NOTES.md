@@ -445,3 +445,19 @@ order.
 
 Not done: a bot check (Vercel BotID) needs the `botid` package, held for approval;
 the single contact address and a WhatsApp link wait on the owner's answer.
+
+### BotID, and one contact address, 5 December 2026
+
+- Vercel BotID (`botid` 1.5.13, approved by the owner) guards both form posts:
+  `instrumentation-client.ts` marks them, `withBotId` in `next.config.ts` serves
+  its script from this site, and `flaggedAsBot()` in `lib/guard.ts` asks for the
+  verdict. A flagged post gets a 403 the visitor sees as "did not go through, or
+  message us", and is counted as `bot`. The check runs only on Vercel, and if it
+  ever fails the post goes on to the other guards: it fails open, like the rest.
+- The guards log failures with `console.error`. `compiler.removeConsole` strips
+  every other console call from production builds, so their warnings never
+  reached the logs.
+- `thetorrahouse@gmail.com` is the one public address (`CONTACT_EMAIL`), used by
+  the footer, the legal pages, the payment page and the immersion's links.
+- A WhatsApp link, tracked as Contact, shows beside "Message us" once
+  `WHATSAPP_NUMBER` is set in `lib/config.ts`.

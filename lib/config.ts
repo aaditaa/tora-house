@@ -34,9 +34,18 @@ export const CITIES = [
 ] as const;
 export type City = (typeof CITIES)[number];
 
-/** The public address. Shown in the footer and on both legal pages. */
-export const CONTACT_EMAIL: string | null =
-  "aaditaa_vashisht@pg27.mesaschool.co";
+/**
+ * The one public address, everywhere: the footer, the legal pages, the payment
+ * page and the immersion's "message us" links. Spelt with two r's, as the owner
+ * confirmed on 5 December 2026.
+ */
+export const CONTACT_EMAIL: string | null = "thetorrahouse@gmail.com";
+
+/**
+ * The WhatsApp number for "message us", in international form without + or
+ * spaces (for example 9198XXXXXXXX). While it is null, no WhatsApp link shows.
+ */
+export const WHATSAPP_NUMBER: string | null = null;
 
 /** The named lead guide. Signs the waitlist email. */
 export const GUIDE_NAME: string | null = null;

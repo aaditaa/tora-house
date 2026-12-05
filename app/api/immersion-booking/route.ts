@@ -28,6 +28,7 @@ import {
 } from "@/lib/razorpay";
 import { requestUser, sendMetaEventQuietly } from "@/lib/meta-capi";
 import {
+  flaggedAsBot,
   noteHoldClient,
   overRateLimit,
   recordBlocked,
@@ -87,6 +88,16 @@ function reusableLink(
 }
 
 export async function POST(request: Request) {
+  // Vercel BotID first. A person wrongly flagged is told it did not go through
+  // and can write to us, rather than being dropped without a word.
+  if (await flaggedAsBot()) {
+    after(() => recordBlocked("immersion", "bot"));
+    return NextResponse.json(
+      { ok: false, error: "unverified" },
+      { status: 403 },
+    );
+  }
+
   if (await overRateLimit("immersion", request)) {
     after(() => recordBlocked("immersion", "rate_limited"));
     return NextResponse.json(

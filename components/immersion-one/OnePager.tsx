@@ -188,6 +188,17 @@ export function OnePager({
             <a className="lp-ask" href={LINKS.contact} data-track="Contact">
               Questions? Message us &rarr;
             </a>
+            {LINKS.whatsapp ? (
+              <a
+                className="lp-ask"
+                href={LINKS.whatsapp}
+                target="_blank"
+                rel="noopener"
+                data-track="Contact"
+              >
+                Or on WhatsApp &rarr;
+              </a>
+            ) : null}
           </div>
         </div>
       </div>
@@ -369,6 +380,20 @@ export function OnePager({
       <a href={LINKS.contact} data-track="Contact">
         Email us
       </a>
+      {LINKS.whatsapp ? (
+        <>
+          {" "}
+          &middot;{" "}
+          <a
+            href={LINKS.whatsapp}
+            target="_blank"
+            rel="noopener"
+            data-track="Contact"
+          >
+            WhatsApp
+          </a>
+        </>
+      ) : null}
       {page ? (
         <>
           {" "}
