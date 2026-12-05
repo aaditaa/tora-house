@@ -472,6 +472,10 @@ the single contact address and a WhatsApp link wait on the owner's answer.
   includes and ₹7,500 a month are copied from page 2 of the printed booklet;
   change the two together. The site does not use the word "trial", which the
   Baseline section argues against.
+- What it includes is a swipeable deck of square sand tiles (`PillarDeck` with
+  `variant="tile"`), one per item, each explained in the booklet's own words
+  from the pages that describe it. The section opens with the booklet's "How
+  are you, really?".
 - The form (`components/TrialRequest.tsx`, `POST /api/trial`) takes name, age and
   phone, and a person calls back. It has the same guards as the waitlist (BotID,
   rate limit, honeypot, too-fast), logs blocks as form `trial`, and writes to

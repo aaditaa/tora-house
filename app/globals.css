@@ -627,6 +627,29 @@
     }
   }
 
+  /* The founding membership's deck: square sand tiles, numbered, one thing each.
+     Square at rest; a tile with more to say grows rather than clipping, and the
+     row stretches every tile to the tallest so they stay even. */
+  .deck-tile {
+    width: min(78vw, 320px);
+    aspect-ratio: 1 / 1;
+    gap: 0.75rem;
+    padding: 1.75rem;
+    border-block-start: 0;
+    background-color: var(--sand);
+  }
+
+  .deck-tile-n {
+    color: var(--accent-type);
+    padding-block-end: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .deck-tile {
+      width: 340px;
+    }
+  }
+
   .t-h4 {
     font-family: var(--font-display);
     font-weight: 400;
@@ -819,6 +842,10 @@
   .deck-card {
     width: auto !important;
     margin-block-end: 1rem;
+  }
+
+  .deck-tile {
+    aspect-ratio: auto !important;
   }
 
   .deck-track,

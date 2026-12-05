@@ -11,6 +11,11 @@ type PillarDeckProps = {
   /** Names the deck for a screen reader: the pillar it belongs to. */
   label: string;
   cards: readonly PillarCard[];
+  /**
+   * "rule" (the default): the pillars' cards, a hairline over text. "tile":
+   * square sand cards, numbered, each one readable on its own.
+   */
+  variant?: "rule" | "tile";
 };
 
 /**
@@ -26,7 +31,11 @@ type PillarDeckProps = {
  * is — no dots, no autoplay, nothing that moves on its own — so boxing the deck in
  * on both sides would leave a phone with no way to know it scrolls at all.
  */
-export function PillarDeck({ label, cards }: PillarDeckProps) {
+export function PillarDeck({
+  label,
+  cards,
+  variant = "rule",
+}: PillarDeckProps) {
   const scroller = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const [atStart, setAtStart] = useState(true);
@@ -122,9 +131,18 @@ export function PillarDeck({ label, cards }: PillarDeckProps) {
             key={card.title}
             role="group"
             aria-label={`${i + 1} of ${cards.length}`}
-            className="deck-card"
+            className={
+              variant === "tile" ? "deck-card deck-tile on-sand" : "deck-card"
+            }
           >
-            <h3 className="t-h4">{card.title}</h3>
+            {variant === "tile" ? (
+              <p className="t-numeral deck-tile-n" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}
+              </p>
+            ) : null}
+            <h3 className={variant === "tile" ? "t-h3" : "t-h4"}>
+              {card.title}
+            </h3>
             <p className="t-body">{card.body}</p>
           </div>
         ))}
