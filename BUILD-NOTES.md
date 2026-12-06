@@ -472,7 +472,9 @@ the single contact address and a WhatsApp link wait on the owner's answer.
   month." The offer, what it includes and the price are from page 2 of the
   printed booklet; change the two together. The booklet itself still says
   "founding membership" and "by invitation"; the site now says "trial
-  membership" throughout, as asked.
+  membership" throughout, as asked. The Baseline's closing line, which used
+  to argue against trial sessions, now reads "Most places begin with a guess.
+  This one begins with evidence." (6 December).
 - Beside the heading sits the `hero` photograph (unused elsewhere) with a
   vetiver price tag over its corner. The section opens with the booklet's "How
   are you, really?".

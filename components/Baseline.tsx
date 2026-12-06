@@ -57,8 +57,7 @@ export function Baseline() {
 
           <Reveal delay={320}>
             <p className="t-statement max-w-[34ch]">
-              Most places begin with a trial session. This one begins with
-              evidence.
+              Most places begin with a guess. This one begins with evidence.
             </p>
           </Reveal>
         </div>
